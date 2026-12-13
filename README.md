@@ -1,3 +1,4 @@
+
 # Reviews App (React + Node/Express)
 
 A small full-stack app to manage product reviews. I built it while learning full-stack development, and the repository also keeps my small React practice components.
@@ -38,3 +39,11 @@ The React app runs on http://localhost:5173 and needs the server running on port
 ## Notes
 - Data is kept in server memory for now, so it resets when the server restarts. Next step: add a database.
 - `my-react-app/src/practice` holds my small React practice components (Counter, WorldList, Drill). `App.jsx` also has a small Study Tracker.
+
+## Server (Node, Express and SQLite)
+
+The server is in the server folder. Reviews are saved in a SQLite database file, so they stay after a restart.
+
+To run it, open a terminal in the server folder, run npm install (first time only), then run node server.js. The server starts on http://localhost:3000.
+
+Routes: GET /reviews, GET /reviews/:id, POST /reviews, PUT /reviews/:id, DELETE /reviews/:id.
