@@ -18,6 +18,20 @@ db.exec(`
   )
 `);
 
+// Returns an error message if the data is bad, or null if it is fine
+function checkReview(author, rating, comment) {
+  if (typeof author !== "string" || author.trim() === "") {
+    return "Author is required";
+  }
+  if (typeof comment !== "string" || comment.trim() === "") {
+    return "Comment is required";
+  }
+  if (!Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5) {
+    return "Rating must be a whole number from 1 to 5";
+  }
+  return null;
+}
+
 app.get("/", (req, res) => {
   res.send("Reviews API is running");
 });
@@ -41,18 +55,21 @@ app.get("/reviews/:id", (req, res) => {
 // POST a new review
 app.post("/reviews", (req, res) => {
   const { author, rating, comment } = req.body;
-  if (!author || !rating || !comment) {
-    return res.status(400).json({ message: "author, rating and comment are required" });
+
+  const error = checkReview(author, rating, comment);
+  if (error) {
+    return res.status(400).json({ message: error });
   }
+
   const result = db
     .prepare("INSERT INTO reviews (author, rating, comment) VALUES (?, ?, ?)")
-    .run(author, Number(rating), comment);
+    .run(author.trim(), Number(rating), comment.trim());
 
   res.status(201).json({
     id: result.lastInsertRowid,
-    author: author,
+    author: author.trim(),
     rating: Number(rating),
-    comment: comment
+    comment: comment.trim()
   });
 });
 
@@ -60,14 +77,25 @@ app.post("/reviews", (req, res) => {
 app.put("/reviews/:id", (req, res) => {
   const id = Number(req.params.id);
   const { author, rating, comment } = req.body;
+
+  const error = checkReview(author, rating, comment);
+  if (error) {
+    return res.status(400).json({ message: error });
+  }
+
   const result = db
     .prepare("UPDATE reviews SET author = ?, rating = ?, comment = ? WHERE id = ?")
-    .run(author, Number(rating), comment, id);
+    .run(author.trim(), Number(rating), comment.trim(), id);
 
   if (result.changes === 0) {
     return res.status(404).json({ message: "Review not found" });
   }
-  res.json({ id: id, author: author, rating: Number(rating), comment: comment });
+  res.json({
+    id: id,
+    author: author.trim(),
+    rating: Number(rating),
+    comment: comment.trim()
+  });
 });
 
 // DELETE a review
