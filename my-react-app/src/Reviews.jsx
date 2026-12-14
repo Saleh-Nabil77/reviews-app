@@ -6,31 +6,57 @@ function Reviews() {
   const [comment, setComment] = useState("");
   const [rating, setRating] = useState("");
   const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState("");
+
+  // Reads the server answer. If it is an error (400, 404...), it throws the server message.
+  function readAnswer(res) {
+    return res.json().then(data => {
+      if (!res.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+      return data;
+    });
+  }
+
+  // Shows the message on the page
+  function showError(err) {
+    if (err.message === "Failed to fetch") {
+      setError("Cannot reach the server. Is it running?");
+    } else {
+      setError(err.message);
+    }
+  }
 
   function startEdit(r) {
     setAuthor(r.author);
     setComment(r.comment);
     setRating(r.rating);
     setEditingId(r.id);
+    setError("");
   }
 
   useEffect(() => {
     fetch("http://localhost:3000/reviews")
-      .then(res => res.json())
-      .then(data => setReviews(data));
+      .then(readAnswer)
+      .then(data => setReviews(data))
+      .catch(showError);
   }, []);
 
   function deleteReview(id) {
+    setError("");
     fetch("http://localhost:3000/reviews/" + id, { method: "DELETE" })
+      .then(readAnswer)
       .then(() => {
         setReviews(reviews.filter(item => item.id !== id));
-      });
+      })
+      .catch(showError);
   }
 
   function addReview() {
     if (author === "" || comment === "" || rating === "") {
       return;
     }
+    setError("");
 
     if (editingId !== null) {
       fetch("http://localhost:3000/reviews/" + editingId, {
@@ -38,14 +64,15 @@ function Reviews() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ author: author, comment: comment, rating: Number(rating) })
       })
-        .then(res => res.json())
+        .then(readAnswer)
         .then(updated => {
           setReviews(reviews.map(r => (r.id === updated.id ? updated : r)));
           setAuthor("");
           setComment("");
           setRating("");
           setEditingId(null);
-        });
+        })
+        .catch(showError);
       return;
     }
 
@@ -54,13 +81,14 @@ function Reviews() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ author: author, comment: comment, rating: Number(rating) })
     })
-      .then(res => res.json())
+      .then(readAnswer)
       .then(newReview => {
         setReviews([...reviews, newReview]);
         setAuthor("");
         setComment("");
         setRating("");
-      });
+      })
+      .catch(showError);
   }
 
   return (
@@ -70,6 +98,9 @@ function Reviews() {
       <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Comment" />
       <input value={rating} onChange={(e) => setRating(e.target.value)} placeholder="Rating (1-5)" />
       <button onClick={addReview}>{editingId !== null ? "Save" : "Add"}</button>
+
+      {error !== "" && <p style={{ color: "red" }}>{error}</p>}
+
       <ul>
         {reviews.map(r => (
           <li key={r.id}>
