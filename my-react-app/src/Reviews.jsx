@@ -7,6 +7,7 @@ function Reviews() {
   const [rating, setRating] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   // Reads the server answer. If it is an error (400, 404...), it throws the server message.
   function readAnswer(res) {
@@ -35,12 +36,18 @@ function Reviews() {
     setError("");
   }
 
-  useEffect(() => {
-    fetch("http://localhost:3000/reviews")
-      .then(readAnswer)
-      .then(data => setReviews(data))
-      .catch(showError);
-  }, []);
+useEffect(() => {
+  fetch("http://localhost:3000/reviews")
+    .then(readAnswer)
+    .then(data => {
+      setReviews(data);
+      setLoading(false);
+    })
+    .catch(err => {
+      showError(err);
+      setLoading(false);
+    });
+}, []);
 
   function deleteReview(id) {
     setError("");
@@ -100,6 +107,7 @@ function Reviews() {
       <button onClick={addReview}>{editingId !== null ? "Save" : "Add"}</button>
 
       {error !== "" && <p style={{ color: "red" }}>{error}</p>}
+      {loading && <p>Loading...</p>}
 
       <ul>
         {reviews.map(r => (
