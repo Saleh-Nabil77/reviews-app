@@ -8,6 +8,7 @@ function Reviews() {
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
 
   // Reads the server answer. If it is an error (400, 404...), it throws the server message.
   function readAnswer(res) {
@@ -36,17 +37,15 @@ function Reviews() {
     setError("");
   }
 
-useEffect(() => {
-  fetch("http://localhost:3000/reviews")
+function loadCount() {
+  fetch("http://localhost:3000/reviews/count")
     .then(readAnswer)
-    .then(data => {
-      setReviews(data);
-      setLoading(false);
-    })
-    .catch(err => {
-      showError(err);
-      setLoading(false);
-    });
+    .then(data => setTotal(data.total))
+    .catch(showError);
+}
+
+useEffect(() => {
+  loadCount();
 }, []);
 
   function deleteReview(id) {
@@ -55,9 +54,11 @@ useEffect(() => {
       .then(readAnswer)
       .then(() => {
         setReviews(reviews.filter(item => item.id !== id));
+        loadCount()
       })
       .catch(showError);
   }
+
 
   function addReview() {
     if (author === "" || comment === "" || rating === "") {
@@ -91,6 +92,7 @@ useEffect(() => {
       .then(readAnswer)
       .then(newReview => {
         setReviews([...reviews, newReview]);
+        loadCount()
         setAuthor("");
         setComment("");
         setRating("");
@@ -101,10 +103,13 @@ useEffect(() => {
   return (
     <div>
       <h2>Reviews</h2>
+      
       <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" />
       <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Comment" />
       <input value={rating} onChange={(e) => setRating(e.target.value)} placeholder="Rating (1-5)" />
       <button onClick={addReview}>{editingId !== null ? "Save" : "Add"}</button>
+
+       <p>Total reviews: {total}</p>
 
       {error !== "" && <p style={{ color: "red" }}>{error}</p>}
       {loading && <p>Loading...</p>}

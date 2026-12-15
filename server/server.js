@@ -41,6 +41,13 @@ app.get("/reviews", (req, res) => {
   const rows = db.prepare("SELECT * FROM reviews").all();
   res.json(rows);
 });
+// GET how many reviews exist
+app.get("/reviews/count", (req, res) => {
+  const row = db.prepare("SELECT COUNT(*) AS total FROM reviews").get();
+  res.json({ total: row.total});
+
+});
+
 
 // GET one review
 app.get("/reviews/:id", (req, res) => {
