@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react";
 import SessionItem from "./SessionItem.jsx";
 import Reviews from "./Reviews.jsx";
-import Greeting from "./practice/Practice.jsx";
-import Counter from "./practice/Counter.jsx";
-import WorldList from "./practice/WorldList";
-import Counter2 from "./practice/Counter2";
-import Drill2 from "./practice/Drill2";
-import Drill3 from "./practice/Drill3";
-import Counter3 from "./practice/Counter3.jsx";
+import Greeting from "./Practice.jsx";
+import Counter from "./Counter.jsx";
+import WorldList from "./WorldList.jsx";
+import Counter2 from "./Counter2.jsx";
+import Drill2 from "./Drill2.jsx";
+import Drill3 from "./Drill3.jsx";
+import Counter3 from "./Counter3.jsx";
+import { Routes, Route, Link } from "react-router-dom";
 
 
-
-function App() {
+function Home() {
  const [sessions, setSessions] = useState(
   () => JSON.parse(localStorage.getItem("sessions")) || []
 );
@@ -68,7 +68,7 @@ sessions.forEach(s => {
         ))}
       </ul>
 
-      <Reviews />
+      
       <Greeting name = "Layla" />
        <Greeting name = "Omar" />
        <Counter/>
@@ -80,5 +80,21 @@ sessions.forEach(s => {
     </div>
   );
 }
+
+function App() {
+  return (
+    <div>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/reviews">Reviews</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/reviews" element={<Reviews />} />
+      </Routes>
+    </div>
+  );
+}
+
 
 export default App;

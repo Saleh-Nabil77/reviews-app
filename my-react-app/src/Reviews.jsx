@@ -45,7 +45,10 @@ function loadCount() {
 }
 
 useEffect(() => {
-  loadCount();
+  fetch("http://localhost:3000/reviews")
+    .then(readAnswer)
+    .then(data => { setReviews(data); setLoading(false); })
+    .catch(err => { showError(err); setLoading(false); });
 }, []);
 
   function deleteReview(id) {
