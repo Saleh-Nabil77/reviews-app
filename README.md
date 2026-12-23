@@ -47,3 +47,6 @@ The server is in the server folder. Reviews are saved in a SQLite database file,
 To run it, open a terminal in the server folder, run npm install (first time only), then run node server.js. The server starts on http://localhost:3000.
 
 Routes: GET /reviews, GET /reviews/:id, POST /reviews, PUT /reviews/:id, DELETE /reviews/:id.
+
+## React setup
+In my-react-app, copy .env.example to .env, then run npm install and npm run dev.
