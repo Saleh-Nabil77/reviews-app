@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 
+const API = import.meta.env.VITE_API_URL;
+
 function Reviews() {
   const [reviews, setReviews] = useState([]);
   const [author, setAuthor] = useState("");
@@ -37,31 +39,34 @@ function Reviews() {
     setError("");
   }
 
-function loadCount() {
-  fetch("http://localhost:3000/reviews/count")
-    .then(readAnswer)
-    .then(data => setTotal(data.total))
-    .catch(showError);
-}
-
-useEffect(() => {
-  fetch("http://localhost:3000/reviews")
-    .then(readAnswer)
-    .then(data => { setReviews(data); setLoading(false); })
-    .catch(err => { showError(err); setLoading(false); });
-}, []);
-
-  function deleteReview(id) {
-    setError("");
-    fetch("http://localhost:3000/reviews/" + id, { method: "DELETE" })
+  function loadCount() {
+    fetch(API + "/reviews/count")
       .then(readAnswer)
-      .then(() => {
-        setReviews(reviews.filter(item => item.id !== id));
-        loadCount()
-      })
+      .then(data => setTotal(data.total))
       .catch(showError);
   }
 
+  useEffect(() => {
+    fetch(API + "/reviews")
+      .then(readAnswer)
+      .then(data => { setReviews(data); setLoading(false); })
+      .catch(err => { showError(err); setLoading(false); });
+  }, []);
+
+  useEffect(() => {
+    loadCount();
+  }, []);
+
+  function deleteReview(id) {
+    setError("");
+    fetch(API + "/reviews/" + id, { method: "DELETE" })
+      .then(readAnswer)
+      .then(() => {
+        setReviews(reviews.filter(item => item.id !== id));
+        loadCount();
+      })
+      .catch(showError);
+  }
 
   function addReview() {
     if (author === "" || comment === "" || rating === "") {
@@ -70,7 +75,7 @@ useEffect(() => {
     setError("");
 
     if (editingId !== null) {
-      fetch("http://localhost:3000/reviews/" + editingId, {
+      fetch(API + "/reviews/" + editingId, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ author: author, comment: comment, rating: Number(rating) })
@@ -87,7 +92,7 @@ useEffect(() => {
       return;
     }
 
-    fetch("http://localhost:3000/reviews", {
+    fetch(API + "/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ author: author, comment: comment, rating: Number(rating) })
@@ -95,7 +100,7 @@ useEffect(() => {
       .then(readAnswer)
       .then(newReview => {
         setReviews([...reviews, newReview]);
-        loadCount()
+        loadCount();
         setAuthor("");
         setComment("");
         setRating("");
@@ -106,13 +111,13 @@ useEffect(() => {
   return (
     <div>
       <h2>Reviews</h2>
-      
+
       <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" />
       <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Comment" />
       <input value={rating} onChange={(e) => setRating(e.target.value)} placeholder="Rating (1-5)" />
       <button onClick={addReview}>{editingId !== null ? "Save" : "Add"}</button>
 
-       <p>Total reviews: {total}</p>
+      <p>Total reviews: {total}</p>
 
       {error !== "" && <p style={{ color: "red" }}>{error}</p>}
       {loading && <p>Loading...</p>}
